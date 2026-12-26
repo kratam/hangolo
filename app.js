@@ -197,8 +197,8 @@ function controls() {
         : icon("mic") + "Felvétel indítása";
   $("save").disabled = busy || !result;
   $("upload").disabled = busy || recording;
-  $("remove").hidden = !original;
-  $("remove").disabled = busy;
+  $("restart").hidden = !original;
+  $("restart").disabled = busy;
   $("tracks").inert = busy || !result;
 }
 function stop() {
@@ -333,6 +333,12 @@ presets.forEach(([name, id], i) => {
 $("reset").onclick = () => select(selected);
 select(0, false);
 
+function resetLevels() {
+  for (const input of document.querySelectorAll("#levels input")) {
+    input.value = 100;
+    updateLevel(input);
+  }
+}
 async function decode(blob) {
   busy = true;
   controls();
@@ -348,10 +354,7 @@ async function decode(blob) {
         original[i] = (original[i] + right[i]) / 2;
     }
     mixer.clear();
-    for (const input of document.querySelectorAll("#levels input")) {
-      input.value = 100;
-      updateLevel(input);
-    }
+    resetLevels();
     render(false);
   } catch (error) {
     $("message").textContent =
@@ -422,11 +425,21 @@ primary.onclick = () => {
   } else if (result) play();
   else record();
 };
-$("remove").onclick = () => {
+const restartDialog = $("restartDialog");
+$("restart").onclick = () => restartDialog.showModal();
+$("keep").onclick = () => restartDialog.close();
+$("confirmRestart").onclick = () => {
+  restartDialog.close();
   cancel();
   original = result = voice = overlay = null;
   mixer.clear();
+  select(0, false);
+  $("panel").hidden = true;
+  $("advanced").setAttribute("aria-expanded", "false");
+  cursor.value = cursor.max = 0;
+  resetLevels();
   $("message").textContent = "";
+  primary.focus();
   controls();
   time(0);
   draw();
@@ -438,6 +451,7 @@ $("upload").onclick = () => {
 $("file").onchange = (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  unlock();
   e.target.value = "";
   if (file.size > 32 * 1024 * 1024) {
     $("message").textContent = "Legfeljebb 32 MB-os fájlt válassz.";

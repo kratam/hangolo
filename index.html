@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Hangoló – Hangtorzító</title>
   <link rel="icon" href="logo.svg" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <header>
     <h1><img src="logo.svg" alt="" />hangoló</h1>
     <button id="help"><i data-icon="circle-question-mark"></i>Súgó</button>
@@ -44,14 +44,6 @@
         >
           <i data-icon="download"></i>
         </button>
-        <button
-          id="remove"
-          hidden
-          title="Felvétel törlése"
-          aria-label="Felvétel törlése"
-        >
-          <i data-icon="trash-2"></i>
-        </button>
       </div>
       <div id="levels" hidden>
         <div>
@@ -64,6 +56,9 @@
         </div>
       </div>
       <button id="library"><i data-icon="plus"></i>Hangminta hozzáadása</button>
+      <button id="restart" hidden aria-haspopup="dialog">
+        <i data-icon="rotate-ccw"></i>Újrakezdés
+      </button>
       <p id="message" role="status"></p>
     </section>
     <div id="tracks"></div>
@@ -107,7 +102,7 @@
     </p>
     <p>
       A lefelé mutató nyíllal WAV-fájlként mentheted az eredményt. Új
-      felvételhez töröld az előzőt a kukával.
+      felvételhez válaszd az Újrakezdés gombot, majd erősítsd meg a törlést.
     </p>
     <p>
       Legfeljebb 60 másodpercet használhatsz. A hang a készülékeden marad, az
@@ -121,6 +116,21 @@
       a WAV megjegyzésében is megtalálod. Ha megosztod a hangot, a CC BY minták
       szerzőit és licencét is tüntesd fel.
     </p>
+  </dialog>
+  <dialog
+    id="restartDialog"
+    aria-labelledby="restartTitle"
+    aria-describedby="restartInfo"
+  >
+    <h2 id="restartTitle">Újrakezded?</h2>
+    <p id="restartInfo">
+      A jelenlegi felvétel és a hozzáadott hangminták elvesznek. Minden
+      beállítás visszaáll az eredeti értékére.
+    </p>
+    <div class="restartActions">
+      <button id="keep" autofocus>Mégse</button>
+      <button id="confirmRestart">Törlés és újrakezdés</button>
+    </div>
   </dialog>
   <dialog id="bank" aria-label="Hangminták">
     <div class="heading">
@@ -137,5 +147,5 @@
     <div id="groups"></div>
     <div id="samples"></div>
   </dialog>
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=5"></script>
 </html>
