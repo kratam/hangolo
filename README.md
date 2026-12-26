@@ -1,0 +1,18 @@
+# Hangoló
+
+[Hangtorzító megnyitása](https://kratam.github.io/hangolo/)
+
+Magyar nyelvű, böngészőben működő hangtorzító. A felvétel, az effektek és a WAV-mentés helyben működnek. A hang legfeljebb egyperces lehet.
+
+Helyi indítás a repó könyvtárából a `python3 -m http.server 8000` paranccsal. Nyisd meg a http://localhost:8000 címet. A mikrofonhoz localhost vagy HTTPS kell.
+
+## Felhasznált csomagok
+
+- [SoundTouchJS](https://github.com/cutterbl/SoundTouchJS) 0.3.0 – [LGPL](assets/soundtouch.txt), változtatás nélkül, külön modulként
+- Microsoft Fluent Emoji 3D (@lobehub/fluent-emoji-3d) – [MIT](assets/emoji.txt)
+- Lucide – [ISC](assets/lucide.txt)
+- Manrope – [OFL](assets/manrope.txt)
+
+## Hangminták
+
+A [hangtár](credits.html) 50 kategóriában 191 rövid mintát tartalmaz. A [katalógus](sounds/index.json) minden hanghoz megadja az eredeti címet, a szerzőt, a SoundBible-oldalt és a licencet. A közkincs mellett [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) hangokat használ. A mintákat rövidítettük, monóra alakítottuk, normalizáltuk és MP3-ba tömörítettük. A WAV export a felhasznált minták adatait a LIST/INFO megjegyzésbe is elmenti.

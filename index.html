@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="hu">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hangoló – Hangtorzító</title>
+  <link rel="icon" href="logo.svg" />
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <h1><img src="logo.svg" alt="" />hangoló</h1>
+    <button id="help"><i data-icon="circle-question-mark"></i>Súgó</button>
+  </header>
+  <main>
+    <section id="studio" aria-label="Hangfelvétel">
+      <div id="timer">00:00<span>.00</span></div>
+      <div id="wave">
+        <canvas aria-label="Hanghullám"></canvas>
+        <div id="marks"></div>
+        <input
+          id="cursor"
+          type="range"
+          min="0"
+          max="0"
+          step=".01"
+          value="0"
+          aria-label="Időpont másodpercben"
+          hidden
+        />
+      </div>
+      <div class="controls">
+        <button
+          id="upload"
+          title="Hangfájl megnyitása"
+          aria-label="Hangfájl megnyitása"
+        >
+          <i data-icon="upload"></i>
+        </button>
+        <input hidden id="file" type="file" accept="audio/*" />
+        <button id="primary"><i data-icon="mic"></i>Felvétel indítása</button>
+        <button
+          id="save"
+          disabled
+          title="WAV letöltése"
+          aria-label="WAV letöltése"
+        >
+          <i data-icon="download"></i>
+        </button>
+        <button
+          id="remove"
+          hidden
+          title="Felvétel törlése"
+          aria-label="Felvétel törlése"
+        >
+          <i data-icon="trash-2"></i>
+        </button>
+      </div>
+      <button id="library"><i data-icon="plus"></i>Hangminta hozzáadása</button>
+      <p id="message" role="status"></p>
+    </section>
+    <div id="tracks"></div>
+    <div class="heading">
+      <h2>Hangeffektek</h2>
+      <button id="advanced" aria-expanded="false" aria-controls="panel">
+        <i data-icon="sliders-horizontal"></i>Haladó mód<b></b>
+      </button>
+    </div>
+    <section id="panel" hidden>
+      <div class="heading">
+        <strong id="name"></strong
+        ><button id="reset"><i data-icon="rotate-ccw"></i>Visszaállítás</button>
+      </div>
+      <div id="sliders"></div>
+    </section>
+    <div id="effects"></div>
+  </main>
+  <dialog>
+    <button id="close" aria-label="Bezárás"><i data-icon="x"></i></button>
+    <h2>Így működik a Hangoló</h2>
+    <p>
+      Indíts felvételt, engedélyezd a mikrofont, majd beszélj. A leállításhoz
+      nyomd meg újra a gombot. A bal oldali nyíllal hangfájlt is megnyithatsz.
+    </p>
+    <p>
+      Válassz egy hangot a meghallgatáshoz. Haladó módban a kiválasztott
+      effektet finomhangolhatod. Az Eredeti gombbal visszakapod a saját
+      hangodat.
+    </p>
+    <p>
+      Bökj a hanghullámra, majd a Hangminta hozzáadása gombra. A lejátszás
+      ikonnal belehallgathatsz, a plusszal a kijelölt időpontra teheted a
+      mintát. Több hangot is egymásra keverhetsz. Az időpont és a hangerő utólag
+      is állítható.
+    </p>
+    <p>
+      A lefelé mutató nyíllal WAV-fájlként mentheted az eredményt. Új
+      felvételhez töröld az előzőt a kukával.
+    </p>
+    <p>
+      Legfeljebb 60 másodpercet használhatsz. A hang a készülékeden marad, az
+      oldal bezárásakor elvész.
+    </p>
+    <p>
+      A
+      <a href="credits.html" target="_blank" rel="noopener"
+        >hangminták forrásait</a
+      >
+      a WAV megjegyzésében is megtalálod. Ha megosztod a hangot, a CC BY minták
+      szerzőit és licencét is tüntesd fel.
+    </p>
+  </dialog>
+  <dialog id="bank" aria-label="Hangminták">
+    <div class="heading">
+      <h2>Hangminták</h2>
+      <button id="dismiss" aria-label="Bezárás"><i data-icon="x"></i></button>
+    </div>
+    <input
+      id="search"
+      type="search"
+      placeholder="Keresés, pl. rendőr, gyerek, robbanás…"
+      aria-label="Hangminták keresése"
+    />
+    <div id="tip" role="status"></div>
+    <div id="groups"></div>
+    <div id="samples"></div>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</html>
