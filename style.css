@@ -997,3 +997,84 @@ button {
 #levels output {
   white-space: nowrap;
 }
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#projects,
+#saveProject,
+#openProject {
+  background: var(--accent);
+  color: #08261f;
+  min-height: 42px;
+  border-radius: 22px;
+  padding: 0 15px;
+  font-size: 14px;
+}
+#projects i {
+  width: 18px;
+  height: 18px;
+}
+#projects:hover:enabled,
+#saveProject:hover:enabled {
+  background: #89ffdf;
+}
+#projectDialog {
+  width: 460px;
+  overflow-wrap: anywhere;
+}
+#projectForm {
+  margin-top: 22px;
+}
+#projectName {
+  background: #101118;
+  color: white;
+  border: 1px solid #494d60;
+  font: inherit;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 8px 0 14px;
+}
+#projectDialog p {
+  font-size: 14px;
+}
+#projectStatus:empty {
+  display: none;
+}
+#saveProject,
+#openProject {
+  width: 100%;
+  min-height: 48px;
+}
+#openProject {
+  background: #303344;
+  color: white;
+}
+#openProject:hover {
+  color: var(--accent);
+}
+#replaceProject {
+  color: #310817;
+  background: #ff8399;
+}
+@media (max-width: 540px) {
+  #help span {
+    display: none;
+  }
+  #help {
+    padding: 0;
+    width: 41px;
+    height: 41px;
+  }
+  #projects {
+    padding: 0 11px;
+    gap: 6px;
+  }
+  .headerActions {
+    gap: 6px;
+  }
+  #projectDialog {
+    padding: 20px;
+  }
+}

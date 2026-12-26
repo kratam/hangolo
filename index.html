@@ -4,10 +4,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Hangoló – Hangtorzító</title>
   <link rel="icon" href="logo.svg" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <header>
     <h1><img src="logo.svg" alt="" />hangoló</h1>
-    <button id="help"><i data-icon="circle-question-mark"></i>Súgó</button>
+    <div class="headerActions">
+      <button id="projects" aria-haspopup="dialog">
+        <i data-icon="folder-open"></i>Projekt
+      </button>
+      <button id="help" aria-label="Súgó">
+        <i data-icon="circle-question-mark"></i><span>Súgó</span>
+      </button>
+    </div>
   </header>
   <main>
     <nav id="modes" aria-label="Szerkesztési mód">
@@ -178,8 +185,13 @@
     </p>
     <p>
       A lefelé mutató nyíllal a teljes keverést mentheted WAV-fájlként. Egy
-      felvétel legfeljebb 60 másodperces lehet. A hangok a készülékeden
-      maradnak, az oldal bezárásakor elvesznek.
+      felvétel legfeljebb 60 másodperces lehet.
+    </p>
+    <p>
+      A későbbi szerkesztéshez válaszd a Projekt menüben a Projekt mentése
+      gombot. A letöltött .hangolo fájlt a Projekt megnyitása gombbal töltheted
+      vissza. A mentés kézi, az oldal bezárásakor a nem mentett változtatások
+      elvesznek.
     </p>
     <p>
       A
@@ -205,6 +217,43 @@
       <button id="confirmRestart">Törlés és újrakezdés</button>
     </div>
   </dialog>
+  <dialog id="projectDialog" aria-labelledby="projectTitle">
+    <div class="tools">
+      <h2 id="projectTitle">Projekt</h2>
+      <button id="closeProject" aria-label="Bezárás">
+        <i data-icon="x"></i>
+      </button>
+    </div>
+    <form id="projectForm">
+      <label for="projectName">Projekt neve</label>
+      <input
+        id="projectName"
+        type="text"
+        maxlength="80"
+        value="Hangoló"
+        autocomplete="off"
+      />
+      <button id="saveProject" type="submit">
+        <i data-icon="save"></i>Projekt mentése
+      </button>
+    </form>
+    <p id="projectNote">
+      A .hangolo fájl az eredeti, vágás előtti hangokat és a szerkesztéseidet is
+      tartalmazza.
+    </p>
+    <button id="openProject">
+      <i data-icon="folder-open"></i>Projekt megnyitása
+    </button>
+    <input id="projectFile" type="file" hidden />
+    <div id="replacePrompt" hidden>
+      <p id="replaceText"></p>
+      <div class="restartActions">
+        <button id="keepProject">Mégse</button
+        ><button id="replaceProject">Csere és megnyitás</button>
+      </div>
+    </div>
+    <p id="projectStatus" role="status"></p>
+  </dialog>
   <dialog id="bank" aria-label="Hangminták">
     <div class="heading">
       <h2>Hangminták</h2>
@@ -220,5 +269,5 @@
     <div id="groups"></div>
     <div id="samples"></div>
   </dialog>
-  <script type="module" src="app.js?v=6"></script>
+  <script type="module" src="app.js?v=7"></script>
 </html>

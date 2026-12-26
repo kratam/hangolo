@@ -1,3 +1,4 @@
+import { saveProject, readProject } from "./project.js?v=7";
 import { sampler } from "./sampler.js?v=6";
 const $ = (id) => document.getElementById(id);
 const presets = [
@@ -184,6 +185,7 @@ function controls() {
       : active
         ? icon("play") + (pausedAt ? "Folytatás" : "Lejátszás")
         : icon("mic") + "Felvétel indítása";
+  $("projects").disabled = locked || pending();
   $("save").disabled = locked || !active || pending();
   $("upload").disabled = locked || pending();
   $("restart").hidden = !active && !deleted;
@@ -751,6 +753,7 @@ $("confirmRestart").onclick = () => {
   active = deleted = null;
   draft = { preset: 0, options: presetOptions(0) };
   pausedAt = serial = 0;
+  $("projectName").value = "Hangoló";
   $("masterLevel").value = 100;
   level($("masterLevel"));
   $("message").textContent = "";
@@ -820,9 +823,112 @@ $("save").onclick = () => {
     view.setUint32(offset + 16, metadata.length, true);
     new Uint8Array(bytes, offset + 20).set(metadata);
   }
+  download(new Blob([bytes], { type: "audio/wav" }), "hangolo.wav");
+};
+function download(blob, name) {
   const link = document.createElement("a");
-  link.download = "hangolo.wav";
-  link.href = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+  link.download = name;
+  link.href = URL.createObjectURL(blob);
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
+const projectDialog = $("projectDialog");
+let incoming;
+function clearIncoming() {
+  incoming = null;
+  $("replacePrompt").hidden = true;
+  $("openProject").hidden = false;
+  $("projectStatus").textContent = "";
+}
+$("projects").onclick = () => {
+  pause();
+  clearIncoming();
+  $("projectForm").hidden = !active;
+  $("projectNote").textContent = active
+    ? "A .hangolo fájl az eredeti, vágás előtti hangokat és a szerkesztéseidet is tartalmazza."
+    : "Válassz egy korábban elmentett .hangolo fájlt a folytatáshoz. Új projektet az első hang hozzáadása után menthetsz.";
+  projectDialog.showModal();
+};
+$("closeProject").onclick = () => projectDialog.close();
+projectDialog.onclose = clearIncoming;
+$("projectForm").onsubmit = (e) => {
+  e.preventDefault();
+  if (!active) return;
+  const name =
+    $("projectName")
+      .value.trim()
+      .replace(/[\\/:*?"<>|]/g, "-")
+      .replace(/\.hangolo$/i, "") || "Hangoló";
+  try {
+    const blob = saveProject({
+      tracks,
+      active: tracks.indexOf(active),
+      masterLevel,
+      serial,
+      pausedAt,
+      detailed,
+      advanced: !$("panel").hidden,
+    });
+    download(blob, name + ".hangolo");
+    $("projectStatus").textContent =
+      "Letöltés elindítva · " + name + ".hangolo";
+  } catch {
+    $("projectStatus").textContent =
+      "A mentés nem sikerült. A szerkesztésed megmaradt.";
+  }
+};
+$("openProject").onclick = () => $("projectFile").click();
+$("keepProject").onclick = clearIncoming;
+$("replaceProject").onclick = () => {
+  if (!incoming) return;
+  const { data, name } = incoming;
+  stop();
+  tracks.splice(0, tracks.length, ...data.tracks);
+  active = tracks[data.active];
+  deleted = null;
+  draft = { preset: 0, options: presetOptions(0) };
+  serial = data.serial;
+  pausedAt = data.pausedAt;
+  $("masterLevel").value = Math.round(data.masterLevel * 100);
+  level($("masterLevel"));
+  mode(data.detailed);
+  $("panel").hidden = !data.advanced;
+  $("advanced").setAttribute("aria-expanded", data.advanced);
+  $("projectName").value = name;
+  $("message").textContent = "";
+  projectDialog.close();
+};
+$("projectFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = "";
+  clearIncoming();
+  const request = {};
+  incoming = request;
+  $("openProject").hidden = true;
+  $("projectStatus").textContent = "Projekt betöltése…";
+  try {
+    const data = await readProject(file, { settings, rate, presets });
+    if (request !== incoming || !projectDialog.open) return;
+    incoming = { data, name: file.name.replace(/\.hangolo$/i, "") };
+    $("projectStatus").textContent = "";
+    if (!active && !deleted) {
+      $("replaceProject").click();
+      return;
+    }
+    $("replaceText").textContent =
+      "Megnyitod ezt a projektet? „" +
+      file.name +
+      "” (" +
+      data.tracks.length +
+      " sáv). A jelenlegi munka nem mentett részei elvesznek.";
+    $("replacePrompt").hidden = false;
+    $("keepProject").focus();
+  } catch {
+    if (request !== incoming) return;
+    clearIncoming();
+    $("projectStatus").textContent =
+      "Nem sikerült megnyitni a projektet. Ellenőrizd, hogy a Hangolóból letöltött .hangolo fájlt választottad-e.";
+  }
 };
