@@ -71,6 +71,7 @@ export function sampler({ unlock, pause, refresh, duration, position, ready }) {
     show();
   };
   function show() {
+    if (!catalog) return;
     silence();
     const terms = normalize(search.value).trim().split(/\s+/);
     const matches = catalog.filter(

@@ -1,4 +1,4 @@
-import { sampler } from "./sampler.js?v=3";
+import { sampler } from "./sampler.js?v=4";
 const $ = (id) => document.getElementById(id);
 const presets = [
   ["Eredeti", "1f399", {}],
