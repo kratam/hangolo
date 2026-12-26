@@ -14,6 +14,18 @@ const normalize = (text) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 const seconds = (number) => number.toFixed(2).replace(".", ",") + " mp";
+const licenses = {
+  "Attribution 3.0": [
+    "CC BY 3.0",
+    "https://creativecommons.org/licenses/by/3.0/",
+  ],
+  "Attribution 4.0": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/",
+  ],
+  CC0: ["CC0", "https://creativecommons.org/publicdomain/zero/1.0/"],
+  "Public Domain": ["Közkincs", "Public Domain"],
+};
 const symbol = (sample) => sample.tags.split(" ")[0];
 const icon = (name) => '<i style="--icon:url(assets/' + name + '.svg)"></i>';
 
@@ -48,7 +60,7 @@ export function sampler({ unlock, pause, refresh, duration, position, ready }) {
     bank.scrollTop = 0;
     $("tip").textContent = "Hangminták betöltése…";
     try {
-      catalog ??= await fetch("sounds/index.json").then((r) => r.json());
+      catalog ??= await fetch("sounds/index.json?v=2").then((r) => r.json());
       show();
     } catch {
       $("tip").textContent = "Nem tölthető be a hangtár. Próbáld újra.";
@@ -117,9 +129,7 @@ export function sampler({ unlock, pause, refresh, duration, position, ready }) {
       const link = row.querySelector("a");
       link.href = sample.source;
       link.textContent =
-        (sample.author || "SoundBible") +
-        " · " +
-        (sample.license === "Public Domain" ? "közkincs" : "CC BY 3.0");
+        (sample.author || "SoundBible") + " · " + licenses[sample.license][0];
       const [listen, add] = row.querySelectorAll("button");
       add.disabled = !ready();
       async function choose(adding) {
@@ -221,9 +231,7 @@ export function sampler({ unlock, pause, refresh, duration, position, ready }) {
               " " +
               s.source +
               " " +
-              (s.license === "Public Domain"
-                ? "Public Domain"
-                : "CC BY 3.0 https://creativecommons.org/licenses/by/3.0/") +
+              licenses[s.license].join(" ") +
               " (edited, mixed)",
           ),
         ),

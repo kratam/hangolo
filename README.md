@@ -15,4 +15,4 @@ Helyi indítás a repó könyvtárából a `python3 -m http.server 8000` parancc
 
 ## Hangminták
 
-A [hangtár](credits.html) 50 kategóriában 191 rövid mintát tartalmaz. A [katalógus](sounds/index.json) minden hanghoz megadja az eredeti címet, a szerzőt, a SoundBible-oldalt és a licencet. A közkincs mellett [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) hangokat használ. A mintákat rövidítettük, monóra alakítottuk, normalizáltuk és MP3-ba tömörítettük. A WAV export a felhasznált minták adatait a LIST/INFO megjegyzésbe is elmenti.
+A [hangtár](credits.html) 52 kategóriában 231 rövid mintát tartalmaz. A [katalógus](sounds/index.json) minden hanghoz megadja az eredeti címet, a szerzőt, a SoundBible- vagy Freesound-oldalt és a licencet. A közkincs és a CC0 mellett [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) és [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) hangokat használ. A mintákat rövidítettük, monóra alakítottuk, normalizáltuk és MP3-ba tömörítettük. A WAV export a felhasznált minták adatait a LIST/INFO megjegyzésbe is elmenti.
