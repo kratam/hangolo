@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Hangoló – Hangtorzító</title>
   <link rel="icon" href="logo.svg" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
   <header>
     <h1><img src="logo.svg" alt="" />hangoló</h1>
     <button id="help"><i data-icon="circle-question-mark"></i>Súgó</button>
@@ -53,6 +53,16 @@
           <i data-icon="trash-2"></i>
         </button>
       </div>
+      <div id="levels" hidden>
+        <div>
+          <label for="voiceLevel">Saját hang <output>100%</output></label>
+          <input id="voiceLevel" type="range" min="0" max="200" value="100" />
+        </div>
+        <div>
+          <label for="masterLevel">Fő hangerő <output>100%</output></label>
+          <input id="masterLevel" type="range" min="0" max="200" value="100" />
+        </div>
+      </div>
       <button id="library"><i data-icon="plus"></i>Hangminta hozzáadása</button>
       <p id="message" role="status"></p>
     </section>
@@ -91,6 +101,11 @@
       is állítható.
     </p>
     <p>
+      A Saját hang csúszkával csak a felvételt állítod. A Fő hangerő a
+      hozzáadott mintákra is hat. A WAV-fájlba ugyanezek a beállítások kerülnek.
+      Ha recsegést hallasz, csökkentsd a hangerőt.
+    </p>
+    <p>
       A lefelé mutató nyíllal WAV-fájlként mentheted az eredményt. Új
       felvételhez töröld az előzőt a kukával.
     </p>
@@ -122,5 +137,5 @@
     <div id="groups"></div>
     <div id="samples"></div>
   </dialog>
-  <script type="module" src="app.js?v=2"></script>
+  <script type="module" src="app.js?v=3"></script>
 </html>

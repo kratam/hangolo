@@ -1,4 +1,4 @@
-import { sampler } from "./sampler.js?v=2";
+import { sampler } from "./sampler.js?v=3";
 const $ = (id) => document.getElementById(id);
 const presets = [
   ["Eredeti", "1f399", {}],
@@ -43,7 +43,33 @@ let context,
   frame,
   timeout,
   delay;
-let voice;
+let voice, overlay, sampleSource, voiceGain, masterGain;
+let voiceLevel = 1,
+  masterLevel = 1;
+
+function updateMix() {
+  overlay = mixer.mixSamples(voice.length);
+  result = overlay || voice;
+}
+function mixedValue(i) {
+  return ((voice[i] ?? 0) * voiceLevel + (overlay?.[i] ?? 0)) * masterLevel;
+}
+function updateLevel(input) {
+  const value = input.valueAsNumber / 100;
+  input.previousElementSibling.querySelector("output").value =
+    input.value + "%";
+  input.setAttribute("aria-valuetext", input.value + "%");
+  const isVoice = input.id === "voiceLevel";
+  if (isVoice) voiceLevel = value;
+  else masterLevel = value;
+  const node = isVoice ? voiceGain : masterGain;
+  if (source) node.gain.setTargetAtTime(value, context.currentTime, 0.01);
+  else if (result) draw(pausedAt / resultDuration());
+}
+for (const input of document.querySelectorAll("#levels input")) {
+  input.oninput = () => updateLevel(input);
+  updateLevel(input);
+}
 let selected = 0,
   options,
   busy = false,
@@ -67,7 +93,7 @@ $("advanced").onclick = () => {
 const cursor = $("cursor");
 function seek(at) {
   stop();
-  pausedAt = Math.min(at, resultDuration());
+  pausedAt = Math.max(0, Math.min(at, resultDuration()));
   cursor.value = pausedAt;
   time(pausedAt);
   draw(pausedAt / resultDuration());
@@ -83,7 +109,7 @@ const mixer = sampler({
     if (source) seek(context.currentTime - start);
   },
   refresh(at, listen) {
-    result = mixer.mix(voice);
+    updateMix();
     cursor.max = resultDuration();
     seek(at);
     mixer.update();
@@ -111,7 +137,7 @@ function draw(progress = 0) {
     else if (result) {
       const stride = result.length / count;
       for (let j = 0; j < stride; j += Math.max(1, Math.floor(stride / 150)))
-        a = Math.max(a, Math.abs(result[Math.floor(i * stride + j)]) * 1.5);
+        a = Math.max(a, Math.abs(mixedValue(Math.floor(i * stride + j))) * 1.5);
     } else {
       for (const [center, height, width] of [
         [0.13, 0.21, 0.035],
@@ -148,7 +174,7 @@ function time(seconds) {
     "</span>";
 }
 function tick() {
-  const elapsed = context.currentTime - start;
+  const elapsed = Math.max(0, context.currentTime - start);
   time(elapsed);
   if (source) cursor.value = elapsed;
   draw(source ? elapsed / resultDuration() : 0);
@@ -157,6 +183,7 @@ function tick() {
 const resultDuration = () => (result ? result.length / rate : 0);
 function controls() {
   cursor.hidden = !result;
+  $("levels").hidden = !original;
   $("library").disabled =
     busy || recording || !!worker || (!!original && !result);
   primary.disabled = busy || !!worker || (!!original && !result);
@@ -181,14 +208,27 @@ function stop() {
     source.stop();
     source = null;
   }
+  sampleSource?.stop();
+  sampleSource = null;
+  masterGain?.disconnect();
   pausedAt = 0;
 }
 function play() {
   if (pausedAt >= resultDuration()) pausedAt = 0;
   source = context.createBufferSource();
   source.buffer = context.createBuffer(1, result.length, rate);
-  source.buffer.copyToChannel(result, 0);
-  source.connect(context.destination);
+  source.buffer.copyToChannel(voice, 0);
+  voiceGain = context.createGain();
+  masterGain = context.createGain();
+  voiceGain.gain.value = voiceLevel;
+  masterGain.gain.value = masterLevel;
+  source.connect(voiceGain).connect(masterGain).connect(context.destination);
+  if (overlay) {
+    sampleSource = context.createBufferSource();
+    sampleSource.buffer = context.createBuffer(1, overlay.length, rate);
+    sampleSource.buffer.copyToChannel(overlay, 0);
+    sampleSource.connect(masterGain);
+  }
   source.onended = () => {
     source = null;
     stop();
@@ -197,8 +237,10 @@ function play() {
     time(resultDuration());
     draw();
   };
-  start = context.currentTime - pausedAt;
-  source.start(0, pausedAt);
+  const when = context.currentTime + 0.005;
+  start = when - pausedAt;
+  source.start(when, pausedAt);
+  sampleSource?.start(when, pausedAt);
   controls();
   tick();
 }
@@ -219,7 +261,7 @@ function render(autoplay, wait = 0) {
       worker.terminate();
       worker = null;
       voice = data;
-      result = mixer.mix(voice);
+      updateMix();
       mixer.update();
       cursor.max = resultDuration();
       cursor.value = 0;
@@ -306,6 +348,10 @@ async function decode(blob) {
         original[i] = (original[i] + right[i]) / 2;
     }
     mixer.clear();
+    for (const input of document.querySelectorAll("#levels input")) {
+      input.value = 100;
+      updateLevel(input);
+    }
     render(false);
   } catch (error) {
     $("message").textContent =
@@ -369,7 +415,7 @@ primary.onclick = () => {
   unlock();
   if (recording) finish();
   else if (source) {
-    const position = context.currentTime - start;
+    const position = Math.max(0, context.currentTime - start);
     stop();
     pausedAt = position < resultDuration() ? position : 0;
     controls();
@@ -378,7 +424,7 @@ primary.onclick = () => {
 };
 $("remove").onclick = () => {
   cancel();
-  original = result = voice = null;
+  original = result = voice = overlay = null;
   mixer.clear();
   $("message").textContent = "";
   controls();
@@ -424,9 +470,10 @@ $("save").onclick = () => {
   view.setUint16(34, 16, true);
   write(36, "data");
   view.setUint32(40, result.length * 2, true);
-  result.forEach((v, i) =>
-    view.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, v)) * 32767, true),
-  );
+  for (let i = 0; i < result.length; i++) {
+    const value = Math.max(-1, Math.min(1, mixedValue(i)));
+    view.setInt16(44 + 2 * i, value * 32767, true);
+  }
   if (credits) {
     write(offset, "LIST");
     view.setUint32(offset + 4, 12 + size, true);

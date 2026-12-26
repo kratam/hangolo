@@ -246,21 +246,20 @@ export function sampler({ unlock, pause, refresh, duration, position, ready }) {
       edit();
       markers();
     },
-    mix(voice) {
-      if (!tracks.length) return voice;
+    mixSamples(voiceLength) {
+      if (!tracks.length) return null;
       const length = Math.max(
-        voice.length,
+        voiceLength,
         ...tracks.map((t) => Math.round(t.at * rate) + t.buffer.length),
       );
       const mix = new Float32Array(length);
-      mix.set(voice);
+
       for (const { at, buffer, gain } of tracks) {
         const offset = Math.round(at * rate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < data.length; i++) mix[offset + i] += data[i] * gain;
       }
-      for (let i = 0; i < length; i++)
-        mix[i] = Math.max(-1, Math.min(1, mix[i]));
+
       return mix;
     },
   };
