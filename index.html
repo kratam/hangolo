@@ -4,12 +4,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Hangoló – Hangtorzító</title>
   <link rel="icon" href="logo.svg" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
   <header>
     <h1><img src="logo.svg" alt="" />hangoló</h1>
     <button id="help"><i data-icon="circle-question-mark"></i>Súgó</button>
   </header>
   <main>
+    <nav id="modes" aria-label="Szerkesztési mód">
+      <button id="simple" aria-pressed="true">
+        <i data-icon="layout-grid"></i>Egyszerű
+      </button>
+      <button id="detailed" aria-pressed="false">
+        <i data-icon="layers"></i>Hangsávok
+      </button>
+    </nav>
     <section id="studio" aria-label="Hangfelvétel">
       <div id="timer">00:00<span>.00</span></div>
       <div id="wave">
@@ -47,7 +55,7 @@
       </div>
       <div id="levels" hidden>
         <div>
-          <label for="voiceLevel">Saját hang <output>100%</output></label>
+          <label for="voiceLevel">Sáv hangereje <output>100%</output></label>
           <input id="voiceLevel" type="range" min="0" max="200" value="100" />
         </div>
         <div>
@@ -55,13 +63,81 @@
           <input id="masterLevel" type="range" min="0" max="200" value="100" />
         </div>
       </div>
-      <button id="library"><i data-icon="plus"></i>Hangminta hozzáadása</button>
+      <div id="additions">
+        <button id="recordMore" hidden>
+          <img src="assets/1f3a4.webp" alt="" />Új felvétel
+        </button>
+        <button id="library" aria-label="Hangminta hozzáadása">
+          <img src="assets/1f941.webp" alt="" />Hangminták<i
+            data-icon="plus"
+          ></i>
+        </button>
+      </div>
       <button id="restart" hidden aria-haspopup="dialog">
         <i data-icon="rotate-ccw"></i>Újrakezdés
       </button>
       <p id="message" role="status"></p>
     </section>
-    <div id="tracks"></div>
+    <section id="project" hidden>
+      <div class="heading">
+        <h2 id="trackTitle">Hangjaim</h2>
+        <button id="undo" hidden><i data-icon="undo-2"></i>Visszavonás</button>
+      </div>
+      <p id="hint" hidden>
+        Koppints egy sávra a szerkesztéshez. A hanghullámot húzva időzítheted.
+      </p>
+      <div id="tracks"></div>
+      <div id="edit" hidden>
+        <div class="tools">
+          <strong id="activeName"></strong>
+          <div>
+            <button
+              id="solo"
+              title="Csak ezt a sávot játszd le"
+              aria-label="Sáv meghallgatása"
+            >
+              <i data-icon="headphones"></i>
+            </button>
+            <button id="mute" title="Némítás" aria-label="Sáv némítása">
+              <i data-icon="volume-2"></i>
+            </button>
+            <button id="duplicate" title="Másolat" aria-label="Sáv másolása">
+              <i data-icon="copy"></i>
+            </button>
+            <button id="delete" title="Sáv törlése" aria-label="Sáv törlése">
+              <i data-icon="trash-2"></i>
+            </button>
+          </div>
+        </div>
+        <div id="trim">
+          <div class="trimHeading">
+            <span><i data-icon="scissors"></i>Vágás</span
+            ><button id="uncut">Teljes hossz</button>
+          </div>
+          <div id="trimWave">
+            <canvas aria-label="Az eredeti sáv hanghulláma"></canvas>
+            <div id="selection"></div>
+          </div>
+          <div class="ranges">
+            <label
+              >Eleje <output></output
+              ><input id="from" type="range" min="0" step=".001"
+            /></label>
+            <label
+              >Vége <output></output
+              ><input id="to" type="range" min="0" step=".001"
+            /></label>
+            <label
+              >Indulás <output></output
+              ><input id="offset" type="range" min="0" step=".01"
+            /></label>
+          </div>
+        </div>
+      </div>
+    </section>
+    <p id="empty" hidden>
+      Indulj egy felvétellel, egy fájllal vagy egy hangmintával.
+    </p>
     <div class="heading">
       <h2>Hangeffektek</h2>
       <button id="advanced" aria-expanded="false" aria-controls="panel">
@@ -75,38 +151,35 @@
       </div>
       <div id="sliders"></div>
     </section>
+    <p id="target" hidden></p>
     <div id="effects"></div>
   </main>
   <dialog>
     <button id="close" aria-label="Bezárás"><i data-icon="x"></i></button>
     <h2>Így működik a Hangoló</h2>
     <p>
-      Indíts felvételt, engedélyezd a mikrofont, majd beszélj. A leállításhoz
-      nyomd meg újra a gombot. A bal oldali nyíllal hangfájlt is megnyithatsz.
+      Indíts felvételt, nyiss meg egy fájlt a bal oldali nyíllal, vagy válassz a
+      dob ikonnal jelölt Hangminták közül. Minden új hang külön sávra kerül a
+      hanghullámon kijelölt időponttól.
     </p>
     <p>
-      Válassz egy hangot a meghallgatáshoz. Haladó módban a kiválasztott
-      effektet finomhangolhatod. Az Eredeti gombbal visszakapod a saját
-      hangodat.
+      Egyszerű módban koppints egy hang ikonjára, majd válassz hozzá effektet. A
+      Sáv hangereje csak ezt a hangot állítja, a Fő hangerő az összeset.
     </p>
     <p>
-      Bökj a hanghullámra, majd a Hangminta hozzáadása gombra. A lejátszás
-      ikonnal belehallgathatsz, a plusszal a kijelölt időpontra teheted a
-      mintát. Több hangot is egymásra keverhetsz. Az időpont és a hangerő utólag
-      is állítható.
+      A Hangsávok nézetben válassz ki egy sort. Az Eleje és a Vége csúszkával
+      vághatsz, az Indulás csúszkával időzíthetsz. A Teljes hossz gomb
+      visszaállítja a levágott részeket.
     </p>
     <p>
-      A Saját hang csúszkával csak a felvételt állítod. A Fő hangerő a
-      hozzáadott mintákra is hat. A WAV-fájlba ugyanezek a beállítások kerülnek.
-      Ha recsegést hallasz, csökkentsd a hangerőt.
+      A fejhallgatóval külön is meghallgathatod a sávot. A hangszóróval
+      némíthatod, a két lappal másolhatod, a kukával törölheted. A Haladó mód
+      csúszkái a kijelölt hangot módosítják.
     </p>
     <p>
-      A lefelé mutató nyíllal WAV-fájlként mentheted az eredményt. Új
-      felvételhez válaszd az Újrakezdés gombot, majd erősítsd meg a törlést.
-    </p>
-    <p>
-      Legfeljebb 60 másodpercet használhatsz. A hang a készülékeden marad, az
-      oldal bezárásakor elvész.
+      A lefelé mutató nyíllal a teljes keverést mentheted WAV-fájlként. Egy
+      felvétel legfeljebb 60 másodperces lehet. A hangok a készülékeden
+      maradnak, az oldal bezárásakor elvesznek.
     </p>
     <p>
       A
@@ -124,8 +197,8 @@
   >
     <h2 id="restartTitle">Újrakezded?</h2>
     <p id="restartInfo">
-      A jelenlegi felvétel és a hozzáadott hangminták elvesznek. Minden
-      beállítás visszaáll az eredeti értékére.
+      Az összes felvétel és hozzáadott hangminta elvész. Minden beállítás
+      visszaáll az eredeti értékére.
     </p>
     <div class="restartActions">
       <button id="keep" autofocus>Mégse</button>
@@ -147,5 +220,5 @@
     <div id="groups"></div>
     <div id="samples"></div>
   </dialog>
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </html>

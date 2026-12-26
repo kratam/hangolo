@@ -7,7 +7,7 @@ let catalog,
   preview,
   active,
   token = 0;
-let tracks = [];
+
 const normalize = (text) =>
   text
     .toLowerCase()
@@ -29,7 +29,7 @@ const licenses = {
 const symbol = (sample) => sample.tags.split(" ")[0];
 const icon = (name) => '<i style="--icon:url(assets/' + name + '.svg)"></i>';
 
-export function sampler({ unlock, pause, refresh, duration, position, ready }) {
+export function sampler({ unlock, pause, insert, position }) {
   const buffers = new Map();
   async function load(sample) {
     if (!buffers.has(sample.id)) {
@@ -82,11 +82,7 @@ export function sampler({ unlock, pause, refresh, duration, position, ready }) {
         ),
     );
     $("tip").textContent =
-      matches.length +
-      " minta · " +
-      (ready()
-        ? "Beszúrás ide: " + seconds(position())
-        : "Készíts felvételt a hozzáadáshoz.");
+      matches.length + " minta · " + "Beszúrás ide: " + seconds(position());
     $("groups").replaceChildren();
     const groups = new Map(catalog.map((s) => [s.group, symbol(s)]));
     const choices =
@@ -132,7 +128,7 @@ export function sampler({ unlock, pause, refresh, duration, position, ready }) {
       link.textContent =
         (sample.author || "SoundBible") + " · " + licenses[sample.license][0];
       const [listen, add] = row.querySelectorAll("button");
-      add.disabled = !ready();
+
       async function choose(adding) {
         const same = active === listen;
         silence();
@@ -145,11 +141,13 @@ export function sampler({ unlock, pause, refresh, duration, position, ready }) {
           const buffer = await load(sample);
           if (current !== token || !bank.open) return;
           if (adding) {
-            const at = position();
-            tracks.push({ sample, at, gain: 0.7, buffer });
             bank.close();
-            edit();
-            refresh(at, true);
+            insert(
+              buffer.getChannelData(0),
+              sample.name,
+              symbol(sample),
+              sample,
+            );
           } else {
             preview = ctx.createBufferSource();
             preview.buffer = buffer;
@@ -170,61 +168,12 @@ export function sampler({ unlock, pause, refresh, duration, position, ready }) {
       list.append(row);
     }
   }
-  function edit() {
-    $("tracks").replaceChildren();
-    tracks.forEach((track, index) => {
-      const row = document.createElement("div");
-      row.className = "track";
-      row.innerHTML =
-        '<div class="heading"><strong>' +
-        symbol(track.sample) +
-        " " +
-        track.sample.name +
-        '</strong><button aria-label="Minta törlése">' +
-        icon("x") +
-        '</button></div><label>Időpont <output></output><input type="range" min="0" step=".01"></label><label>Hangerő <output></output><input type="range" min="0" max="1.5" step=".01"></label>';
-      const [at, gain] = row.querySelectorAll("input");
-      const [when, volume] = row.querySelectorAll("output");
-      at.max = Math.max(duration(), track.at);
-      at.value = track.at;
-      gain.value = track.gain;
-      function values() {
-        when.value = seconds(track.at);
-        volume.value = Math.round(track.gain * 100) + "%";
-      }
-      values();
-      at.oninput = gain.oninput = () => {
-        track.at = +at.value;
-        track.gain = +gain.value;
-        values();
-        markers();
-      };
-      at.onchange = gain.onchange = () => {
-        unlock();
-        refresh(track.at, true);
-      };
-      row.querySelector("button").onclick = () => {
-        tracks.splice(index, 1);
-        refresh(0, false);
-        edit();
-      };
-      $("tracks").append(row);
-    });
-  }
-  function markers() {
-    $("marks").replaceChildren();
-    for (const { at, sample } of tracks) {
-      const pin = document.createElement("span");
-      pin.textContent = symbol(sample);
-      pin.style.left = Math.min(100, (100 * at) / duration()) + "%";
-      $("marks").append(pin);
-    }
-  }
-  return {
-    credits() {
-      return [
-        ...new Set(
-          tracks.map(
+  return (tracks) => {
+    return [
+      ...new Set(
+        tracks
+          .filter((t) => t.sample)
+          .map(
             ({ sample: s }) =>
               s.title +
               " – " +
@@ -235,33 +184,7 @@ export function sampler({ unlock, pause, refresh, duration, position, ready }) {
               licenses[s.license].join(" ") +
               " (edited, mixed)",
           ),
-        ),
-      ].join("\n");
-    },
-    clear() {
-      tracks = [];
-      edit();
-      markers();
-    },
-    update() {
-      edit();
-      markers();
-    },
-    mixSamples(voiceLength) {
-      if (!tracks.length) return null;
-      const length = Math.max(
-        voiceLength,
-        ...tracks.map((t) => Math.round(t.at * rate) + t.buffer.length),
-      );
-      const mix = new Float32Array(length);
-
-      for (const { at, buffer, gain } of tracks) {
-        const offset = Math.round(at * rate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < data.length; i++) mix[offset + i] += data[i] * gain;
-      }
-
-      return mix;
-    },
+      ),
+    ].join("\n");
   };
 }
